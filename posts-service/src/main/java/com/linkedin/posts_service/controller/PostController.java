@@ -16,9 +16,10 @@ import java.util.List;
 @RequestMapping("/core")
 public class PostController {
     private final PostService postService;
+
     @PostMapping
     public ResponseEntity<PostDto> createPost(@RequestBody PostCreateRequestDto postDto){
-        PostDto createPost = postService.createPost(postDto, 1L);
+        PostDto createPost = postService.createPost(postDto);
         return new ResponseEntity<>(createPost, HttpStatus.CREATED);
     }
 
