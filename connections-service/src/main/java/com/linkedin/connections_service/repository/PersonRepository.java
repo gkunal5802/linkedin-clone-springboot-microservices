@@ -23,4 +23,32 @@ public interface PersonRepository extends Neo4jRepository<Person,Long> {
             " AND a.userId=$userId" +
             " RETURN DISTINCT c")
     List<Person> getSecondDegreeConnections(Long userId);
+
+    @Query("MATCH (a:PERSON) -[r:REQUESTED_TO]->(b:PERSON)"+
+            "WHERE a.userId = $senderId AND b.userId = $receiverId" +
+            " RETURN DISTINCT c")
+    boolean connectionRequestExists(Long senderId, Long receiverId);
+
+    @Query("MATCH (a:PERSON) -[r:CONNECTED_TO]-(b:PERSON)"+
+            "WHERE a.userId = $senderId AND b.userId = $receiverId" +
+            " RETURN count(r) > 0")
+    boolean alreadyConnected(Long senderId, Long receiverId);
+
+    @Query("MATCH (a:PERSON), (b:PERSON)"+
+            "WHERE a.userId = $senderId AND b.userId = $receiverId" +
+            " CREATE (a)-[:REQUESTED_TO]->(b)")
+    void addConnectionRequest(Long senderId, Long receiverId);
+
+    @Query("MATCH (a:PERSON) -[r:REQUESTED_TO]->(b:PERSON)"+
+            "WHERE a.userId = $senderId AND b.userId = $receiverId" +
+            " Delete r" +
+            " CREATE (a)-[:CONNECTED_TO]-(b)"
+    )
+    boolean acceptConnectionRequest(Long senderId, Long receiverId);
+
+    @Query("MATCH (a:PERSON) -[r:REQUESTED_TO]->(b:PERSON)"+
+            "WHERE a.userId = $senderId AND b.userId = $receiverId" +
+            " Delete r"
+    )
+    boolean rejectConnectionRequest(Long senderId, Long receiverId);
 }
