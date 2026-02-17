@@ -4,6 +4,7 @@ import com.linkedin.notification_service.client.ConnectionsClient;
 import com.linkedin.notification_service.dto.PersonDto;
 import com.linkedin.notification_service.entity.Notification;
 import com.linkedin.notification_service.repository.NotificationRepository;
+import com.linkedin.notification_service.service.SendNotification;
 import com.linkedin.posts_service.event.PostCreatedEvent;
 import com.linkedin.posts_service.event.PostLikedEvent;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ import java.util.List;
 public class PostsServiceConsumer {
     private final ConnectionsClient connectionsClient;
     private final NotificationRepository notificationRepository;
+    private final SendNotification sendNotification;
 
     @KafkaListener(topics = "post-created-topic")
     public void handlePostCreated(PostCreatedEvent postCreatedEvent){
@@ -26,7 +28,7 @@ public class PostsServiceConsumer {
         List<PersonDto> connections = connectionsClient.getFirstConnections(postCreatedEvent.getCreatorId());
 
         for(PersonDto connection: connections){
-            sendNotification(connection.getUserId(), "Your connection "+postCreatedEvent.getCreatorId() + " has just created a post. Check it out");
+            sendNotification.send(connection.getUserId(), "Your connection "+postCreatedEvent.getCreatorId() + " has just created a post. Check it out");
         }
     }
 
@@ -35,13 +37,7 @@ public class PostsServiceConsumer {
         log.info("Sending Notifications: handleLikedPost: {}",postLikedEvent);
         String message = String.format("Your post %d is liked by %d", postLikedEvent.getPostId(), postLikedEvent.getLikedByUserId());
 
-        sendNotification(postLikedEvent.getCreatorId(),message);
+        sendNotification.send(postLikedEvent.getCreatorId(),message);
     }
-    public void sendNotification(Long userId, String message){
-        Notification notification = new Notification();
-        notification.setMessage(message);
-        notification.setUserId(userId);
 
-        notificationRepository.save(notification);
-    }
 }
