@@ -39,5 +39,4 @@ public class PostsServiceConsumer {
 
         sendNotification.send(postLikedEvent.getCreatorId(),message);
     }
-
 }
